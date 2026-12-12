@@ -240,3 +240,8 @@ img { max-width: 100%; display: block; }
   .trending { grid-template-columns: 1fr; }
   .map-box.tall { height: 400px; }
 }
+
+/* ---------- Google sign-in ---------- */
+.divider { display: flex; align-items: center; gap: 12px; margin: 22px 0 16px; color: var(--muted); font-size: 0.85rem; }
+.divider::before, .divider::after { content: ''; flex: 1; height: 1px; background: var(--border); }
+.google-btn { display: flex; justify-content: center; }

@@ -1,5 +1,5 @@
 import { createContext, useContext, useState } from 'react';
-import { loginUser, registerUser } from '../api/api.js';
+import { loginUser, registerUser, googleLogin } from '../api/api.js';
 
 const AuthContext = createContext(null);
 
@@ -24,6 +24,9 @@ export function AuthProvider({ children }) {
   async function register(details) {
     persist(await registerUser(details));
   }
+  async function googleSignIn(credential) {
+    persist(await googleLogin(credential));
+  }
   function logout() {
     localStorage.removeItem('nd_token');
     localStorage.removeItem('nd_user');
@@ -31,7 +34,7 @@ export function AuthProvider({ children }) {
   }
 
   return (
-    <AuthContext.Provider value={{ user, login, register, logout }}>
+    <AuthContext.Provider value={{ user, login, register, googleSignIn, logout }}>
       {children}
     </AuthContext.Provider>
   );

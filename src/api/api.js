@@ -210,3 +210,28 @@ export async function advanceStatus(id) {
   save('nd_reports', updated);
   return updated.find((r) => String(r.id) === String(id));
 }
+
+// ---------------- GOOGLE SIGN-IN ----------------
+function decodeJwt(token) {
+  const base64 = token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/');
+  const json = decodeURIComponent(
+    atob(base64)
+      .split('')
+      .map((c) => '%' + ('00' + c.charCodeAt(0).toString(16)).slice(-2))
+      .join('')
+  );
+  return JSON.parse(json);
+}
+
+export async function googleLogin(credential) {
+  // Real mode: Member 2's backend verifies the token with Google and returns { token, user }
+  if (!USE_MOCK) {
+    return request('/auth/google', { method: 'POST', body: JSON.stringify({ credential }) });
+  }
+  await delay(300);
+  const p = decodeJwt(credential);
+  return {
+    token: `mock-google-${p.sub}`,
+    user: { id: `g-${p.sub}`, name: p.name || p.email, email: p.email },
+  };
+}
