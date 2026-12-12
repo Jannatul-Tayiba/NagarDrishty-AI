@@ -1,115 +1,114 @@
-import { useEffect, useState } from 'react';
-import { Link, useParams } from 'react-router-dom';
-import { MapContainer, TileLayer, Marker } from 'react-leaflet';
-import { getReport, upvoteReport, advanceStatus } from '../api/api.js';
+import { useCallback, useEffect, useState } from 'react';
+import { Link, useLocation, useParams } from 'react-router-dom';
+import { analyzeSavedReport, getReport } from '../api/api.js';
+import AiResult from '../components/AiResult.jsx';
+import { analysisFromReport } from '../utils/ai.js';
+import DuplicateWarning from '../components/DuplicateWarning.jsx';
+import IssueMap from '../components/IssueMap.jsx';
 import StatusBadge from '../components/StatusBadge.jsx';
-import SeverityBadge from '../components/SeverityBadge.jsx';
-import { catOf, fmtDate } from '../constants.js';
-import '../components/LocationPicker.jsx'; // loads the marker icon fix
-
-const STEPS = [
-  ['reported', 'Reported', 'Your report was received and analyzed.'],
-  ['in_progress', 'In Progress', 'Authorities are working on this issue.'],
-  ['resolved', 'Resolved', 'The problem has been fixed.'],
-];
+import VerifyButtons from '../components/VerifyButtons.jsx';
+import ReportTimeline from '../components/ReportTimeline.jsx';
+import { formatDate } from '../utils/constants.js';
 
 export default function ReportDetail() {
   const { id } = useParams();
+  const location = useLocation();
   const [report, setReport] = useState(null);
+  const [updates, setUpdates] = useState([]);
   const [error, setError] = useState('');
+  const [loading, setLoading] = useState(true);
+  const [duplicates, setDuplicates] = useState(location.state?.duplicates || []);
+  const [aiBusy, setAiBusy] = useState(false);
+  const [aiError, setAiError] = useState(location.state?.aiFailed ? 'AI analysis could not run. You can try again below.' : '');
 
-  useEffect(() => {
-    getReport(id).then(setReport).catch((e) => setError(e.message));
+  const load = useCallback(async () => {
+    try {
+      const data = await getReport(id);
+      setReport(data.report);
+      setUpdates(data.updates || []);
+      setError('');
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setLoading(false);
+    }
   }, [id]);
 
-  if (error) {
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    load();
+  }, [load]);
+
+  async function runAi() {
+    setAiBusy(true);
+    setAiError('');
+    try {
+      const data = await analyzeSavedReport(id);
+      setDuplicates(data.potentialDuplicates || []);
+      await load();
+    } catch (err) {
+      setAiError(err.message);
+    } finally {
+      setAiBusy(false);
+    }
+  }
+
+  if (loading) return <div className="page"><div className="container"><p className="muted">Loading…</p></div></div>;
+  if (error || !report) {
     return (
-      <div className="page"><div className="container">
-        <div className="alert alert-error" role="alert">{error}</div>
-        <Link to="/dashboard" className="btn btn-primary">Back to dashboard</Link>
+      <div className="page"><div className="container narrow">
+        <div className="alert alert-error" role="alert">{error || 'Report not found.'}</div>
+        <Link to="/dashboard" className="btn btn-outline">Back to dashboard</Link>
       </div></div>
     );
   }
-  if (!report) return <div className="page"><div className="container"><p className="muted-text">Loading…</p></div></div>;
 
-  const cat = catOf(report.category);
-  const aiCat = catOf(report.aiCategory || report.category);
-  const reachedIndex = STEPS.findIndex(([s]) => s === report.status);
-  const timeFor = (s) => report.timeline.find((t) => t.status === s)?.at;
+  const analysis = analysisFromReport(report);
+  const hasCoords = report.latitude != null && report.longitude != null;
 
   return (
     <div className="page">
       <div className="container narrow">
-        <Link to="/dashboard" className="back-link">← Back</Link>
+        {location.state?.justCreated && <div className="alert alert-ok" role="status">Your report was submitted. Thank you!</div>}
+        <div className="page-head">
+          <div>
+            <h1>{report.title}</h1>
+            <p>{report.category}{report.location_name ? ` · 📍 ${report.location_name}` : ''} · {formatDate(report.created_at)}</p>
+          </div>
+          <StatusBadge status={report.status} />
+        </div>
+
+        <DuplicateWarning duplicates={duplicates} />
 
         <div className="panel">
-          <div className="detail-head">
-            <h1>{report.title}</h1>
-            <StatusBadge status={report.status} />
+          {report.image_url && <img className="detail-img" src={report.image_url} alt="Reported issue" />}
+          <p>{report.description}</p>
+
+          <div className="chips">
+            <span className={`sev sev-${report.severity}`}>Severity: {report.severity}</span>
+            {report.priority && <span className="chip">Priority {report.priority.score}/100 ({report.priority.level})</span>}
+            {report.verification && <span className="chip">👍 {report.verification.confirmed} confirmed · 👎 {report.verification.disputed} disputed</span>}
           </div>
-          <p className="report-meta">
-            {cat.icon} {cat.label} · {report.address || 'Pinned location'} · {fmtDate(report.createdAt)}
-          </p>
-
-          {report.photo && <img className="detail-photo" src={report.photo} alt={`Photo of: ${report.title}`} />}
-          <p className="detail-desc">{report.description}</p>
-
-          <div className="ai-panel">
-            <h3>🤖 AI analysis</h3>
-            <div className="ai-row"><span>Urgency</span><SeverityBadge severity={report.severity} /></div>
-            <div className="ai-row"><span>Detected category</span><strong>{aiCat.icon} {aiCat.label}</strong></div>
-            {report.duplicateOf ? (
-              <div className="alert alert-warn">
-                ⚠️ This looks similar to a nearby open report.{' '}
-                <Link to={`/report/${report.duplicateOf}`}>View it</Link> and upvote instead of reporting twice.
-              </div>
-            ) : (
-              <div className="ai-row"><span>Duplicates</span><strong>None found nearby</strong></div>
-            )}
-          </div>
-
-          <h3 className="sec-title">Progress</h3>
-          <ol className="timeline">
-            {STEPS.map(([s, label, text], i) => (
-              <li key={s} className={i <= reachedIndex ? 'done' : ''}>
-                <div className="dot" />
-                <div>
-                  <strong>{label}</strong>
-                  <p>{i <= reachedIndex ? `${text} · ${fmtDate(timeFor(s))}` : 'Waiting…'}</p>
-                </div>
-              </li>
-            ))}
-          </ol>
-
-          <div className="detail-actions">
-            <button
-              className="btn btn-outline"
-              onClick={async () => setReport(await upvoteReport(report.id))}
-            >
-              ▲ I'm affected too ({report.upvotes})
-            </button>
-            {report.status !== 'resolved' && (
-              <button
-                className="btn btn-outline demo-btn"
-                title="Demo tool: simulates an admin updating the status"
-                onClick={async () => setReport(await advanceStatus(report.id))}
-              >
-                🧪 Demo: advance status
-              </button>
-            )}
-          </div>
-
-          <h3 className="sec-title">Location</h3>
-          <div className="map-box small">
-            <MapContainer center={[report.lat, report.lng]} zoom={16} scrollWheelZoom={false} style={{ height: '100%', width: '100%' }}>
-              <TileLayer
-                attribution='&copy; OpenStreetMap contributors'
-                url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
-              />
-              <Marker position={[report.lat, report.lng]} />
-            </MapContainer>
-          </div>
+          {report.priority?.factors && (
+            <p className="muted small">
+              Priority = severity {report.priority.factors.severityScore} + age {report.priority.factors.ageScore} + community {report.priority.factors.communityScore}
+            </p>
+          )}
+          <VerifyButtons report={report} onDone={load} />
         </div>
+
+        <ReportTimeline report={report} updates={updates} />
+
+        {analysis ? <AiResult analysis={analysis} /> : <p className="muted">This report has not been analyzed by AI yet.</p>}
+        <div className="ai-actions">
+          <button className="btn btn-outline" onClick={runAi} disabled={aiBusy}>
+            {aiBusy ? 'Analyzing…' : analysis ? '🔄 Re-run AI analysis' : '🤖 Run AI analysis'}
+          </button>
+          {aiError && <span className="error-text">{aiError}</span>}
+        </div>
+
+        {hasCoords && <IssueMap reports={[report]} height={280} zoom={15} />}
+        <p><Link to="/dashboard">← Back to dashboard</Link></p>
       </div>
     </div>
   );

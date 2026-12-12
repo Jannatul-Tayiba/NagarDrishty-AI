@@ -8,16 +8,17 @@ import Register from './pages/Register.jsx';
 import Dashboard from './pages/Dashboard.jsx';
 import ReportForm from './pages/ReportForm.jsx';
 import ReportDetail from './pages/ReportDetail.jsx';
-import IssueMap from './pages/IssueMap.jsx';
+import Reports from './pages/Reports.jsx';
+import MapPage from './pages/MapPage.jsx';
+import Admin from './pages/Admin.jsx';
 
-// Placeholder until we build the map page in Batch 3
-function ComingSoon({ name }) {
+function NotFound() {
   return (
     <div className="page">
       <div className="container">
         <div className="empty">
-          <div className="icon">🚧</div>
-          <p>{name} is coming in the next step.</p>
+          <div className="icon">🧭</div>
+          <p>This page does not exist.</p>
           <Link to="/" className="btn btn-primary">Back home</Link>
         </div>
       </div>
@@ -36,9 +37,11 @@ export default function App() {
           <Route path="/register" element={<Register />} />
           <Route path="/dashboard" element={<ProtectedRoute><Dashboard /></ProtectedRoute>} />
           <Route path="/report/new" element={<ProtectedRoute><ReportForm /></ProtectedRoute>} />
-          <Route path="/report/:id" element={<ProtectedRoute><ReportDetail /></ProtectedRoute>} />
-          <Route path="/map" element={<IssueMap />} />
-          <Route path="*" element={<ComingSoon name="This page" />} />
+          <Route path="/reports" element={<ProtectedRoute><Reports /></ProtectedRoute>} />
+          <Route path="/reports/:id" element={<ProtectedRoute><ReportDetail /></ProtectedRoute>} />
+          <Route path="/map" element={<MapPage />} />
+          <Route path="/admin" element={<ProtectedRoute adminOnly><Admin /></ProtectedRoute>} />
+          <Route path="*" element={<NotFound />} />
         </Routes>
       </main>
       <Footer />
