@@ -1,0 +1,43 @@
+import { Routes, Route, Link } from 'react-router-dom';
+import Navbar from './components/Navbar.jsx';
+import Footer from './components/Footer.jsx';
+import ProtectedRoute from './components/ProtectedRoute.jsx';
+import Landing from './pages/Landing.jsx';
+import Login from './pages/Login.jsx';
+import Register from './pages/Register.jsx';
+import Dashboard from './pages/Dashboard.jsx';
+
+// Temporary placeholder until we build these pages in the next step
+function ComingSoon({ name }) {
+  return (
+    <div className="page">
+      <div className="container">
+        <div className="empty">
+          <div className="icon">🚧</div>
+          <p>{name} is coming in the next step.</p>
+          <Link to="/" className="btn btn-primary">Back home</Link>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+export default function App() {
+  return (
+    <>
+      <Navbar />
+      <main>
+        <Routes>
+          <Route path="/" element={<Landing />} />
+          <Route path="/login" element={<Login />} />
+          <Route path="/register" element={<Register />} />
+          <Route path="/dashboard" element={<ProtectedRoute><Dashboard /></ProtectedRoute>} />
+          <Route path="/report/new" element={<ProtectedRoute><ComingSoon name="The report form" /></ProtectedRoute>} />
+          <Route path="/map" element={<ComingSoon name="The issue map" />} />
+          <Route path="*" element={<ComingSoon name="This page" />} />
+        </Routes>
+      </main>
+      <Footer />
+    </>
+  );
+}
