@@ -1,8 +1,8 @@
+
 {
   "name": "nagardrishty-ai-frontend",
   "private": true,
-  "version": "0.0.0",
-  "type": "module",
+  "description": "NagarDrishty AI - civic issue reporting platform (frontend + backend). Convenience scripts only; no extra dependencies.",
   "scripts": {
     "dev": "vite",
     "build": "vite build",
