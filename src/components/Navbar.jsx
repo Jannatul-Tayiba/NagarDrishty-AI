@@ -30,7 +30,9 @@ export default function Navbar() {
           <NavLink to="/" end className="link" onClick={close}>Home</NavLink>
           <NavLink to="/map" className="link" onClick={close}>Issue Map</NavLink>
           {user && <NavLink to="/dashboard" className="link" onClick={close}>Dashboard</NavLink>}
+          {user && <NavLink to="/reports" className="link" onClick={close}>Community</NavLink>}
           {user && <NavLink to="/report/new" className="link" onClick={close}>Report</NavLink>}
+          {user?.role === 'admin' && <NavLink to="/admin" className="link" onClick={close}>Admin</NavLink>}
 
           <div className="nav-actions">
             {user ? (

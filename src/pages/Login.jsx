@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext.jsx';
+import GoogleButton from '../components/GoogleButton.jsx';
 
 export default function Login() {
   const { login } = useAuth();
@@ -58,7 +59,7 @@ export default function Login() {
         <button className="btn btn-primary btn-block" disabled={loading}>
           {loading ? 'Logging in…' : 'Log in'}
         </button>
-
+        <GoogleButton />
         <p className="form-foot">
           New here? <Link to="/register">Create an account</Link>
         </p>

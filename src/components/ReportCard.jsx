@@ -1,28 +1,32 @@
 import { Link } from 'react-router-dom';
 import StatusBadge from './StatusBadge.jsx';
-import SeverityBadge from './SeverityBadge.jsx';
-import { catOf, fmtDate } from '../constants.js';
+import { formatDate } from '../utils/constants.js';
 
-export default function ReportCard({ report }) {
-  const cat = catOf(report.category);
+// `footer` is optional extra content (e.g. verify buttons).
+export default function ReportCard({ report, linkToDetail = true, footer }) {
+  const title = linkToDetail ? <Link to={`/reports/${report.id}`}>{report.title}</Link> : report.title;
   return (
-    <Link to={`/report/${report.id}`} className="report-card">
-      <div className="thumb">
-        {report.photo ? <img src={report.photo} alt="" /> : <span>{cat.icon}</span>}
-      </div>
+    <article className="report-card">
+      {report.image_url && <img className="report-thumb" src={report.image_url} alt="" loading="lazy" />}
       <div className="report-body">
         <div className="report-top">
-          <h3>{report.title}</h3>
+          <h3>{title}</h3>
           <StatusBadge status={report.status} />
         </div>
-        <p className="report-meta">
-          {cat.icon} {cat.label} · {report.address || 'Pinned location'} · {fmtDate(report.createdAt)}
+        <p className="muted small">
+          {report.category}
+          {report.location_name ? ` · 📍 ${report.location_name}` : ''} · {formatDate(report.created_at)}
         </p>
-        <div className="report-bottom">
-          <SeverityBadge severity={report.severity} />
-          <span className="report-votes">▲ {report.upvotes}</span>
+        <p className="report-desc">{report.description}</p>
+        <div className="chips">
+          <span className={`sev sev-${report.severity}`}>{report.severity}</span>
+          {report.priority && <span className="chip">Priority {report.priority.score} ({report.priority.level})</span>}
+          {report.verification && (
+            <span className="chip">👍 {report.verification.confirmed} · 👎 {report.verification.disputed}</span>
+          )}
         </div>
+        {footer}
       </div>
-    </Link>
+    </article>
   );
 }
