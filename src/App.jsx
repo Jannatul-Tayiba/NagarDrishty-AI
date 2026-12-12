@@ -6,8 +6,10 @@ import Landing from './pages/Landing.jsx';
 import Login from './pages/Login.jsx';
 import Register from './pages/Register.jsx';
 import Dashboard from './pages/Dashboard.jsx';
+import ReportForm from './pages/ReportForm.jsx';
+import ReportDetail from './pages/ReportDetail.jsx';
 
-// Temporary placeholder until we build these pages in the next step
+// Placeholder until we build the map page in Batch 3
 function ComingSoon({ name }) {
   return (
     <div className="page">
@@ -32,7 +34,8 @@ export default function App() {
           <Route path="/login" element={<Login />} />
           <Route path="/register" element={<Register />} />
           <Route path="/dashboard" element={<ProtectedRoute><Dashboard /></ProtectedRoute>} />
-          <Route path="/report/new" element={<ProtectedRoute><ComingSoon name="The report form" /></ProtectedRoute>} />
+          <Route path="/report/new" element={<ProtectedRoute><ReportForm /></ProtectedRoute>} />
+          <Route path="/report/:id" element={<ProtectedRoute><ReportDetail /></ProtectedRoute>} />
           <Route path="/map" element={<ComingSoon name="The issue map" />} />
           <Route path="*" element={<ComingSoon name="This page" />} />
         </Routes>
