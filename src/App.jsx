@@ -8,6 +8,7 @@ import Register from './pages/Register.jsx';
 import Dashboard from './pages/Dashboard.jsx';
 import ReportForm from './pages/ReportForm.jsx';
 import ReportDetail from './pages/ReportDetail.jsx';
+import IssueMap from './pages/IssueMap.jsx';
 
 // Placeholder until we build the map page in Batch 3
 function ComingSoon({ name }) {
@@ -36,7 +37,7 @@ export default function App() {
           <Route path="/dashboard" element={<ProtectedRoute><Dashboard /></ProtectedRoute>} />
           <Route path="/report/new" element={<ProtectedRoute><ReportForm /></ProtectedRoute>} />
           <Route path="/report/:id" element={<ProtectedRoute><ReportDetail /></ProtectedRoute>} />
-          <Route path="/map" element={<ComingSoon name="The issue map" />} />
+          <Route path="/map" element={<IssueMap />} />
           <Route path="*" element={<ComingSoon name="This page" />} />
         </Routes>
       </main>
