@@ -1,7 +1,7 @@
 import { createContext, useContext, useEffect, useState } from 'react';
 import {
   ApiError, TOKEN_KEY, USER_KEY, UNAUTHORIZED_EVENT,
-  getMe, googleLoginApi, loginUser, logoutApi, registerUser,
+  getMe, loginUser, logoutApi, registerUser,
 } from '../api/api.js';
 
 const AuthContext = createContext(null);
@@ -78,12 +78,6 @@ export function AuthProvider({ children }) {
   async function login(credentials) {
     const data = await loginUser(credentials);
     if (!data.session?.access_token) throw new ApiError('Login did not return a session. Please try again.');
-    return startSession(data.session);
-  }
-
-  async function googleSignIn(credential) {
-    const data = await googleLoginApi(credential);
-    if (!data.session?.access_token) throw new ApiError('Google sign-in failed. Please try again.');
     return startSession(data.session);
   }
 

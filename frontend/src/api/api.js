@@ -88,9 +88,3 @@ export const adminListReports = () => request('/admin/reports');
 export const adminUpdateStatus = (id, status, note) =>
   request(`/admin/reports/${id}/status`, { method: 'PATCH', body: { status, note: note || undefined } });
 export const getAnalytics = () => request('/analytics');
-
-
-// ---------------- GOOGLE SIGN-IN ----------------
-// Needs POST /auth/google on the backend. Returns { user, session } like /auth/login.
-export const googleLoginApi = (credential) =>
-  request('/auth/google', { method: 'POST', auth: false, body: { credential } });
